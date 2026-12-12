@@ -103,7 +103,7 @@ or on ``aarch64``::
    curl -fLO |release-url|/|installer-aarch64|
    cmrelay upgrade |installer-aarch64|
 
-cmrelay will first verify the file is signed by its own release key,
+cmrelay will first verify the file is signed by each of its release keys,
 before unpacking and deploying the upgrade.
 The deploy stops and removes the units the earlier release wrote
 and the new one no longer has.
@@ -178,6 +178,8 @@ or on ``aarch64``::
 
 It prints ``Signature Verified Successfully`` for an authentic installer,
 and ``Signature Verification Failure`` or another error for any other file.
+It needs OpenSSL 3.5 or later, as on Debian 13 or Ubuntu 26.04;
+an older one, as on Debian 12 or Ubuntu 24.04, checks the first signature and then fails.
 
 
 .. _platforms:

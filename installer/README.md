@@ -23,7 +23,7 @@ The numbered ones in the order of a release; each runs from any directory.
 | `scripts/2_test-distros [IMAGE...]`         | installs, deploys and uninstalls on fresh Debian 12, 13, Ubuntu 24.04, 26.04 |
 | `scripts/2_test-takeover [NAME]`            | takes a cmdeploy relay over with the build and hands it back             |
 | `scripts/3_sign-installer FILE [--key KEY]` | signs an installer, offering to generate a release key if there is none  |
-| `scripts/verify-cmrelay-signature FILE`     | checks an installer's signature line against the release key it carries |
+| `scripts/verify-cmrelay-signature FILE`     | checks an installer's signatures against the release keys it carries     |
 | `scripts/chore-sync-from-relay COMMIT`      | refreshes the files copied from chatmail/relay to that commit            |
 | `scripts/chore-bump-nixpkgs`                | moves `flake.lock` forward and builds the installer                      |
 | `scripts/failing-release`                   | builds an installer of version 99.0.0 whose deploy fails, for the test   |
@@ -62,7 +62,7 @@ run `scripts/chore-bump-nixpkgs` before every release, and monthly otherwise.
 | header    | a shell script that unpacks the rest                                    |
 | bsdtar    | a static tar extractor                                                  |
 | closure   | the chatmail relay stack and the `cmrelay` tool, compressed             |
-| signature | one 101-byte line signing everything before it; absent in a local build |
+| signature | a line per key, signing everything before it; absent in a local build   |
 
 Run as root, it unpacks into `/opt/cmrelay/lib/store`
 and links the `cmrelay` command into `/usr/local/bin`.
@@ -82,10 +82,13 @@ chatmail/workflows' make_new_release.py writes the tag's version there in the re
 
 | Piece            | Where                                                                              |
 |------------------|------------------------------------------------------------------------------------|
-| signature        | the last line of the installer file, exactly 101 bytes                             |
-| its content      | `cmrelay-sig `, the base64 of a raw Ed25519 signature and a newline                |
+| signature        | the last lines of the installer file, one per key that signed it                   |
+| its content      | `cmrelay-sig `, the base64 of a raw signature over all bytes before it, a newline  |
 | signing key      | a file on the signing host, never on GitHub and never in the repository            |
 | verification key | `release-key.pem` in the repository and in every installed cmrelay                 |
+
+An installed cmrelay takes an installer only when each key of its `release-key.pem` verifies one of the lines;
+it ignores the other lines, so that a release can add or drop a key. Both key files hold one PEM block per key.
 
 `scripts/verify-cmrelay-signature`, which the manual shows in full, carries a copy of the verification key;
 the release workflow verifies each signed installer with it, so a copy that still holds an old key fails the release.
@@ -96,4 +99,4 @@ the first install of a host checks no signature.
 | Command                | Does                                         |
 |------------------------|----------------------------------------------|
 | `cmrelay upgrade FILE` | verifies signature before running the file   |
-| `cmrelay status`       | prints the release signing key's fingerprint |
+| `cmrelay status`       | prints the release keys' fingerprints        |

@@ -18,7 +18,8 @@ def status_verb(args, bundle, out) -> int:
     row("config", paths.INI)
     row("chatmail/relay", bundle.relay_version)
     row("relay commit", bundle.relay_commit)
-    row("release key", signature.fingerprint(bundle.public_key.read_bytes()))
+    for key in signature.keys(bundle.public_key.read_bytes()):
+        row("release key", signature.fingerprint(key))
     row("closure", bundle.closure)
     if not paths.INI.is_file():
         out.warn(f"{paths.INI} does not exist; nothing is configured yet")
