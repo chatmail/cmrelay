@@ -1,12 +1,23 @@
 #!/bin/bash
 # Usage: verify-cmrelay-signature FILE
-# Verifies the signature line at the end of a cmrelay installer file against cmrelay's release key.
+# Verifies the signature lines at the end of a cmrelay installer file against cmrelay's release keys.
 set -eu
 file=${1:?usage: verify-cmrelay-signature cmrelay-installer-VERSION-ARCH-linux.run}
-key=MCowBQYDK2VwAyEAJwnuoQeP1WesSmTEkWZ7zd2z+v7iI0TflujzHi/6mlg=
 unsigned=$(mktemp)
 trap 'rm -f "$unsigned"' EXIT
-head -c -101 "$file" > "$unsigned"
-# the signature line: "cmrelay-sig ", the base64 of a raw Ed25519 signature, a newline
-openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey <(echo $key | base64 -d) -in "$unsigned" \
-    -sigfile <(tail -c 101 "$file" | sed 's/^cmrelay-sig //' | base64 -d)
+# per release key, the file's last signature line first: the length of that line, and the key
+end=0
+while read -r length key; do
+    end=$((end + length))
+    head -c -$end "$file" > "$unsigned"
+    if ! openssl pkey -pubin -inform DER -in <(echo $key | base64 -d) -noout 2>/dev/null; then
+        echo "Not checked: this openssl is too old for the release key ${key:0:16}..." >&2
+        exit 1
+    fi
+    # a signature line: "cmrelay-sig ", the base64 of a raw signature, a newline
+    openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey <(echo $key | base64 -d) -in "$unsigned" \
+        -sigfile <(tail -c $end "$file" | head -c $length | sed 's/^cmrelay-sig //' | base64 -d)
+done <<EOF
+101 MCowBQYDK2VwAyEAJwnuoQeP1WesSmTEkWZ7zd2z+v7iI0TflujzHi/6mlg=
+21645 MEAwCwYJYIZIAWUDBAMcAzEAx9uQcF82JI6K0RwKKKKqhzRId1p9wBMDpD0UHIVg9AqMWZG6mqQ+c/HbllkHxLsp
+EOF

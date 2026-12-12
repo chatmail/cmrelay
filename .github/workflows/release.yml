@@ -66,6 +66,7 @@ jobs:
             run="signed/cmrelay-installer-${GITHUB_REF_NAME#v}-$arch-linux.run"
             cp artifact/cmrelay-payload-$arch/cmrelay-*.run "$run"
             python3 installer/scripts/3_sign-installer --key "$key" "$run"
+            installer/scripts/verify-cmrelay-signature "$run"
           done
           sha256sum signed/* | tee -a "$GITHUB_STEP_SUMMARY"
 

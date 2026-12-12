@@ -22,12 +22,18 @@ sign_tool = importlib.util.module_from_spec(
 loader.exec_module(sign_tool)
 sign = sign_tool.sign
 
+listed = subprocess.check_output(["openssl", "list", "-signature-algorithms"])
+slh_dsa = pytest.param(
+    "SLH-DSA-SHAKE-192s",
+    marks=pytest.mark.skipif(b"SHAKE-192s" not in listed, reason="old openssl"),
+)
 
-def keypair(directory, name):
+
+def keypair(directory, name, algorithm="ed25519"):
     private = directory / f"{name}.key"
     public = directory / f"{name}.pem"
     for args in (
-        ["genpkey", "-algorithm", "ed25519", "-out", private],
+        ["genpkey", "-algorithm", algorithm, "-out", private],
         ["pkey", "-in", private, "-pubout", "-out", public],
     ):
         subprocess.run(["openssl", *args], check=True, capture_output=True)
@@ -50,43 +56,64 @@ def artefact(tmp_path):
     return path
 
 
-def trust(closure, public):
+def trust(closure, *public):
     target = closure.root / signature.KEY
-    target.write_bytes(public.read_bytes())
-    return target
+    target.write_bytes(b"".join(key.read_bytes() for key in public))
 
 
-def signed_part(installer):
+def check(closure, installer, out, no_verify=False):
     copy = installer.with_suffix(".copy")
-    return copy, signature.detach(installer, copy)
+    shutil.copyfile(installer, copy)
+    return check_signature(closure, copy, SimpleNamespace(no_verify=no_verify), out)
 
 
 def test_a_tampered_file_or_other_key_does_not_verify(tmp_path, closure, artefact, out):
     private, public = keypair(tmp_path, "release")
     stranger, other = keypair(tmp_path, "other")
     original = artefact.read_bytes()
-    # there is one release key, so signing again replaces the signature
     sign(stranger, artefact)
     sign(private, artefact)
-    assert len(artefact.read_bytes()) == len(original) + signature.LINE
-    assert signed_part(artefact)[0].read_bytes() == original
-    trust(closure, other)
-    assert not signature.verify(closure, *signed_part(artefact))
+    assert len(artefact.read_bytes()) == len(original) + 101
+    for keys in ([other], []):
+        trust(closure, *keys)
+        with pytest.raises(CmrelayError, match="altered"):
+            check(closure, artefact, out)
     trust(closure, public)
-    assert signature.verify(closure, *signed_part(artefact))
+    assert check(closure, artefact, out) == signature.fingerprint(public.read_bytes())
+    assert artefact.with_suffix(".copy").read_bytes() == original
     artefact.write_bytes(b"x" + artefact.read_bytes())
-    assert not signature.verify(closure, *signed_part(artefact))
-    # a signature that fails is refused
-    args = SimpleNamespace(no_verify=False)
     with pytest.raises(CmrelayError, match="altered"):
-        check_signature(closure, *signed_part(artefact), args, out)
+        check(closure, artefact, out)
+
+
+@pytest.mark.parametrize("algorithm", ["ed25519", slh_dsa])
+def test_every_release_key_has_to_sign(tmp_path, closure, artefact, out, algorithm):
+    first, first_public = keypair(tmp_path, "first")
+    second, second_public = keypair(tmp_path, "second", algorithm)
+    unknown, _ = keypair(tmp_path, "unknown", "ed448")
+    keys = tmp_path / "keys"
+    keys.write_bytes(unknown.read_bytes() + first.read_bytes() + second.read_bytes())
+    original = artefact.read_bytes()
+    trust(closure, first_public, second_public)
+    for key in (first, second):
+        sign(key, artefact)
+        with pytest.raises(CmrelayError, match="altered"):
+            check(closure, artefact, out)
+    sign(keys, artefact)
+    assert check(closure, artefact, out).count("SHA256:") == 2
+    assert artefact.with_suffix(".copy").read_bytes() == original
+    trust(closure, second_public)
+    assert check(closure, artefact, out).count("SHA256:") == 1
 
 
 def test_no_signature_verifies_nothing(closure, artefact, out):
-    copy, sig = signed_part(artefact)
-    assert sig is None and copy.read_bytes() == artefact.read_bytes()
-    assert not signature.verify(closure, copy, sig)
-    with pytest.raises(CmrelayError, match="--no-verify"):
-        check_signature(closure, copy, sig, SimpleNamespace(no_verify=False), out)
-    no_verify = SimpleNamespace(no_verify=True)
-    assert check_signature(closure, copy, sig, no_verify, out) == "none"
+    trust(closure)
+    with pytest.raises(CmrelayError, match="no signature; --no-verify"):
+        check(closure, artefact, out)
+    assert check(closure, artefact, out, no_verify=True) == "none"
+
+
+def test_the_manual_script_carries_every_release_key():
+    script = (REPO / "installer/scripts/verify-cmrelay-signature").read_bytes()
+    for key in signature.keys((REPO / signature.KEY).read_bytes()):
+        assert b"".join(key.strip().splitlines()[1:-1]) in script

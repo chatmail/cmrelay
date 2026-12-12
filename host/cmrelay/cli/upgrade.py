@@ -4,6 +4,7 @@ All or nothing: when the new release does not deploy, the old one is deployed ag
 """
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,9 +29,9 @@ def upgrade_verb(args, bundle, out) -> int:
     with fsops.lock(), fsops.scratch(paths.STAGING):
         # Verify and execute the same root-owned copy.
         copy = paths.STAGING / "candidate.run"
-        sig = signature.detach(candidate, copy)
+        shutil.copyfile(candidate, copy)
         copy.chmod(0o700)
-        signer = check_signature(bundle, copy, sig, args, out)
+        signer = check_signature(bundle, copy, args, out)
         staged = stage(copy, out)
         [closure] = (staged / "lib/store").glob("*-cmrelay-closure")
         new = Bundle(paths.STORE / closure.name, staged)
@@ -77,17 +78,22 @@ def run_installed(argv) -> int:
     return subprocess.run([installed, *argv], env=env, check=False).returncode
 
 
-def check_signature(bundle, candidate: Path, sig, args, out) -> str:
-    """The release key's fingerprint, or "none" with --no-verify."""
+def check_signature(bundle, candidate: Path, args, out) -> str:
+    """The release keys' fingerprints, or "none" with --no-verify."""
     if args.no_verify:
         out.warn("installing without verifying the signature (--no-verify)")
         out.print(f"  sha256 {fsops.file_digest(candidate)}")
         return "none"
-    if signature.verify(bundle, candidate, sig):
-        fingerprint = signature.fingerprint(bundle.public_key.read_bytes())
+    keys = left = signature.keys(bundle.public_key.read_bytes())
+    lines = 0
+    while sig := signature.peel(candidate):
+        lines += 1
+        left = [k for k in left if not signature.verify(bundle, k, candidate, sig)]
+    if keys and not left:
+        fingerprint = ", ".join(map(signature.fingerprint, keys))
         out.ok(f"signature verified by the release key ({fingerprint})")
         return fingerprint
-    if not sig:
+    if not lines:
         reason = "the installer carries no signature"
     else:
         reason = (

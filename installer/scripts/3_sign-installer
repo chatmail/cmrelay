@@ -12,7 +12,6 @@ import base64
 import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,34 +27,38 @@ def keygen(private: Path) -> None:
     private.parent.mkdir(parents=True, exist_ok=True)
     previous = os.umask(0o077)
     try:
-        command = ["openssl", "genpkey", "-algorithm", "ed25519", "-out", private]
-        subprocess.run(list(map(str, command)), check=True)
+        with private.open("wb") as out:
+            for algorithm in ("ed25519", "SLH-DSA-SHAKE-192s"):
+                command = ["openssl", "genpkey", "-algorithm", algorithm]
+                subprocess.run(command, stdout=out, check=True)
     finally:
         os.umask(previous)
-    command = ["openssl", "pkey", "-in", private, "-pubout", "-out", public]
-    subprocess.run(list(map(str, command)), check=True)
+    command = ["openssl", "pkey", "-pubout"]
+    with public.open("wb") as out:
+        for key in signature.keys(private.read_bytes()):
+            subprocess.run(command, input=key, stdout=out, check=True)
     print(f"{private}  move it to the signing host")
-    print(f"{public}  {signature.fingerprint(public.read_bytes())}")
+    for key in signature.keys(public.read_bytes()):
+        print(f"{public}  {signature.fingerprint(key)}")
 
 
 def sign(private_pem: Path, installer: Path) -> None:
-    """Sign *installer* in place, replacing a signature it already carries."""
-    with tempfile.TemporaryDirectory() as tmp:
-        signed, sig = Path(tmp) / "signed", Path(tmp) / "sig"
-        signature.detach(installer, signed)
-        command = ["openssl", "pkeyutl", "-rawin", "-in", signed, "-sign"]
-        command += ["-inkey", private_pem, "-out", sig]
+    """Sign *installer* in place with every key, replacing the signatures it carries."""
+    while signature.peel(installer):
+        pass
+    for key in reversed(signature.keys(private_pem.read_bytes())):
+        command = ["openssl", "pkeyutl", "-rawin", "-in", installer, "-sign"]
+        command += ["-inkey", "/dev/stdin"]
         result = subprocess.run(
-            list(map(str, command)), capture_output=True, text=True, check=False
+            list(map(str, command)), input=key, capture_output=True, check=False
         )
         if result.returncode:
             raise SystemExit(
-                f"sign-installer: openssl could not sign: {result.stderr.strip()}"
+                f"sign-installer: openssl could not sign: {result.stderr.decode().strip()}"
             )
-        line = signature.MARK + base64.b64encode(sig.read_bytes()) + b"\n"
-        os.truncate(installer, signed.stat().st_size)
-    with installer.open("ab") as out:
-        out.write(line)
+        line = signature.MARK + base64.b64encode(result.stdout) + b"\n"
+        with installer.open("ab") as out:
+            out.write(line)
 
 
 def main(argv=None):
