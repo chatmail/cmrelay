@@ -1,4 +1,22 @@
 
+## [0.8.0] - 2026-12-14, chatmail/relay 1.14.0-4-gf77eac60
+
+### CI
+
+- CI runners moved to different hosting.
+
+### Features / Changes
+
+- sign releases with an SLH-DSA key besides the Ed25519 one, and require both on upgrade.
+
+### Miscellaneous Tasks
+
+- installer: sync from nixpkgs.
+- ci: use contained uv on runners instead of downloading installa action from github.
+- update to chatmail/relay f77eac60761e418d06ed2ffc145383db654e96a5.
+- installer: bump nginx from 1.30.8 to 1.30.9.
+
+
 ## [0.7.0] - 2026-12-08, chatmail/relay 1.14.0
 
 ### CI
