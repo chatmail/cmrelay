@@ -22,6 +22,9 @@ QuotaFileEntry = namedtuple("QuotaFileEntry", ("mtime", "quota_size", "path"))
 # Quota cleanup factor of max_mailbox_size. The mailbox is reset to this size.
 QUOTA_CLEANUP_FACTOR = 0.7
 
+# S= is uncompressed, and gzip shrinks encrypted messages by about 1.315.
+S_RATIO = 1.315
+
 # e.g. "cur/1775324677.M448978P3029757.exam,S=3235,W=3305:2,S"
 _dovecot_fn_rex = re.compile(r".+/(\d+)\..+,S=(\d+)")
 
@@ -69,7 +72,11 @@ class MailboxStat:
             path = f"{folderdir}/{name}"
             if name in ("cur", "new", "tmp"):
                 for msg_name in os_listdir_if_exists(path):
-                    entry = get_file_entry(f"{path}/{msg_name}")
+                    msg_path = f"{path}/{msg_name}"
+                    if m := _dovecot_fn_rex.match(f"{name}/{msg_name}"):
+                        entry = FileEntry(msg_path, int(m[1]), int(int(m[2]) / S_RATIO))
+                    else:
+                        entry = get_file_entry(msg_path)
                     if entry is not None:
                         self.messages.append(entry)
             elif os.path.isdir(path):
@@ -180,7 +187,10 @@ class Expiry:
         if self.verbose:
             print_info(f"removing {mboxdir}")
         if not self.dry:
-            shutil.rmtree(mboxdir)
+            shutil.rmtree(mboxdir, ignore_errors=True)
+            if os.path.exists(mboxdir):
+                print_info(f"could not fully remove {mboxdir}")
+                return
         self.del_mboxes += 1
 
     def remove_file(self, path, mtime=None):
@@ -195,6 +205,9 @@ class Expiry:
                 os.unlink(path)
             except FileNotFoundError:
                 print_info(f"file not found/vanished {path}")
+            except OSError as e:
+                print_info(f"could not remove {path}: {e}")
+                return
         self.del_files += 1
 
     def process_mailbox_stat(self, mbox):
