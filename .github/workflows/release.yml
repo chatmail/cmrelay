@@ -1,5 +1,5 @@
 # A v* tag runs all of CI, signs on merl1 the installers it built for both architectures,
-# and publishes them.
+# upgrades the newest published release to them, and publishes them.
 
 name: Release
 
@@ -77,11 +77,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  publish:
+  # the newest published release upgrades to the signed installer, checking its signatures
+  test-upgrade:
+    name: test-upgrade (${{ matrix.arch }})
     needs: sign
-    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
-    permissions:
-      contents: write
+    runs-on: ${{ matrix.arch == 'aarch64' && (vars.LINUX_RUNNER_ARM || 'ubuntu-24.04-arm') || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,16 +97,35 @@ jobs:
           name: cmrelay-signed
           path: signed
 
-      # the runners' openssl is too old for the SLH-DSA release key
-      - uses: cachix/install-nix-action@v31
-        with:
-          extra_nix_config: experimental-features = nix-command flakes
+      - uses: chatmail/cmlxc/.github/actions/incus@v0.18.0
 
-      - name: Verify the signatures and publish
+      - uses: astral-sh/setup-uv@v9.0.0
+        if: runner.environment == 'github-hosted'
+
+      - name: Install cmlxc
+        run: |
+          uv tool install "cmlxc~=0.18.0"
+          uv --color never tool dir --bin >> "$GITHUB_PATH"
+
+      - name: Upgrade the published release to the signed one
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for run in signed/*.run; do
-            nix shell --inputs-from ./installer nixpkgs#openssl -c installer/scripts/verify-cmrelay-signature "$run"
-          done
-          gh release create "$GITHUB_REF_NAME" signed/*.run --verify-tag
+          cmlxc init
+          installer/scripts/2_test-upgrade signed/cmrelay-installer-*-${{ matrix.arch }}-linux.run
+
+  publish:
+    needs: test-upgrade
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: cmrelay-signed
+          path: signed
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" signed/*.run --verify-tag -R "$GITHUB_REPOSITORY"

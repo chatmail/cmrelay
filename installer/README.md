@@ -22,6 +22,7 @@ The numbered ones in the order of a release; each runs from any directory.
 | `scripts/2_test-cmlxc [--full] [NAME...]`   | deploys the build into local incus containers and runs `cmlxc test-mini` |
 | `scripts/2_test-distros [IMAGE...]`         | installs, deploys and uninstalls on fresh Debian 12, 13, Ubuntu 24.04, 26.04 |
 | `scripts/2_test-takeover [NAME]`            | takes a cmdeploy relay over with the build and hands it back             |
+| `scripts/2_test-upgrade SIGNED.run [NAME]`  | upgrades the newest published release to a signed installer, checking its signatures |
 | `scripts/3_sign-installer FILE [--key KEY]` | signs an installer, offering to generate a release key if there is none  |
 | `scripts/verify-cmrelay-signature FILE`     | checks an installer's signatures against the release keys it carries     |
 | `scripts/chore-sync-from-relay COMMIT`      | refreshes the files copied from chatmail/relay to that commit            |
@@ -29,7 +30,7 @@ The numbered ones in the order of a release; each runs from any directory.
 | `scripts/failing-release`                   | builds an installer of version 99.0.0 whose deploy fails, for the test   |
 
 The `2_test-` scripts need [Incus](https://linuxcontainers.org/incus/),
-and `2_test-cmlxc` and `2_test-takeover` cmlxc 0.18:
+and `2_test-cmlxc`, `2_test-takeover` and `2_test-upgrade` cmlxc 0.18:
 
     uv tool install "cmlxc~=0.18.0"
 

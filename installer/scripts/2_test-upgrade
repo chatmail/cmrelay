@@ -1,0 +1,37 @@
+#!/bin/sh
+# Usage: 2_test-upgrade SIGNED.run [NAME]
+# Installs the newest published release into an incus container with cmlxc and upgrades it
+# to the signed installer as an operator does, signature check on:
+# the published release's keys have to accept the new release's signatures.
+set -eu
+cd "$(dirname "$0")/../.."
+fail() {
+    echo "test-upgrade: $*" >&2
+    exit 1
+}
+signed=$(readlink -f "${1:?usage: 2_test-upgrade SIGNED.run [NAME]}")
+name=${2:-cmrelay-upgrade}
+ct=$name-localchat
+on() { incus exec "$ct" -- "$@"; }
+
+previous=$(gh release view -R hpk42/cmrelay --json tagName -q .tagName)
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+gh release download "$previous" -R hpk42/cmrelay -D "$dir" -p "cmrelay-installer-*-$(uname -m)-linux.run"
+echo "test-upgrade: $previous, then $(basename "$signed")"
+cmlxc deploy-cmrelay "$name" --source . --payload "$dir"/*.run
+
+# one changed byte in the middle, which the header would unpack without complaint
+cp "$signed" "$dir/altered.run"
+size=$(stat -c %s "$signed")
+printf x | dd of="$dir/altered.run" bs=1 seek=$((size / 2)) conv=notrunc 2>/dev/null
+incus file push -q "$dir/altered.run" "$ct/root/altered.run" --mode 755
+incus file push -q "$signed" "$ct/root/signed.run" --mode 755
+if on cmrelay upgrade /root/altered.run --skip-dns-check --yes >"$dir/out" 2>&1; then
+    fail "$previous upgraded to an altered installer"
+fi
+grep -q "altered on the way" "$dir/out" || { cat "$dir/out"; fail "the altered installer failed otherwise"; }
+
+on cmrelay upgrade /root/signed.run --skip-dns-check --yes || fail "$previous did not upgrade"
+on cmrelay status
+cmlxc test-mini "$name"
