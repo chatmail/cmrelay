@@ -53,17 +53,26 @@
             systemd = pkgs.systemdLibs;
           };
           fcgiwrap = pkgs.fcgiwrap.override { systemd = pkgs.systemdLibs; };
-          # nixpkgs builds nginx against OpenSSL 4; a second major costs 8.7 MiB.
+          # rustls-libssl replaces libssl and reuses the libcrypto of pkgs.openssl.
           # No extra modules: nixpkgs adds rtmp and more-headers by default.
           # No XSLT either: nixpkgs compiles it in, but no page here is transformed.
           nginx =
             (pkgs.nginx.override {
-              openssl = pkgs.openssl;
+              openssl = pkgs.rustls-libssl;
               modules = [ ];
             }).overrideAttrs
               (old: {
-                configureFlags = lib.remove "--with-http_xslt_module" old.configureFlags;
+                configureFlags = lib.subtractLists [
+                  "--with-http_xslt_module"
+                  # The QUIC code calls the OpenSSL 3.5 QUIC API, which rustls-libssl lacks.
+                  "--with-http_v3_module"
+                ] old.configureFlags;
                 buildInputs = lib.subtractLists [ pkgs.libxml2 pkgs.libxslt ] old.buildInputs;
+                # OpenSSL 3.5 headers make nginx call SSL_CTX_compress_certs, which rustls-libssl lacks.
+                postPatch = (old.postPatch or "") + ''
+                  substituteInPlace src/event/ngx_event_openssl.c \
+                    --replace-fail "#ifdef SSL_OP_NO_TX_CERTIFICATE_COMPRESSION" "#if 0"
+                '';
               });
           # the milter without the Perl key generator
           opendkim-milter = pkgs.callPackage ./nix/packages/opendkim-milter.nix { };
