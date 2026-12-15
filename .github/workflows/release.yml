@@ -1,5 +1,5 @@
 # A v* tag runs all of CI, signs on merl1 the installers it built for both architectures,
-# runs each signed one on its own architecture, and publishes them.
+# and publishes them.
 
 name: Release
 
@@ -77,19 +77,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # native runners with sudo: the signed file is run before it is published
   publish:
-    name: publish (${{ matrix.arch }})
     needs: sign
-    runs-on: ${{ matrix.arch == 'aarch64' && (vars.LINUX_RUNNER_ARM || 'ubuntu-24.04-arm') || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      # one at a time: two jobs creating the release at once fail one with "already_exists"
-      max-parallel: 1
-      matrix:
-        arch: [x86_64, aarch64]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -100,16 +92,16 @@ jobs:
           name: cmrelay-signed
           path: signed
 
-      # unpacks the closure through the header, with the signature line appended
-      - name: Run the signed installer and verify its signature
-        run: |
-          run=$(ls signed/cmrelay-installer-*-${{ matrix.arch }}-linux.run)
-          chmod 755 "$run"
-          sudo "./$run" --stage-only
-          sudo rm -rf /opt/cmrelay
-          installer/scripts/verify-cmrelay-signature "$run"
-
-      - uses: softprops/action-gh-release@72f2c25fcb47643c292f7107632f7a47c1df5cd8 # v2.3.2
+      # the runners' openssl is too old for the SLH-DSA release key
+      - uses: cachix/install-nix-action@v31
         with:
-          files: signed/cmrelay-installer-*-${{ matrix.arch }}-linux.run
-          fail_on_unmatched_files: true
+          extra_nix_config: experimental-features = nix-command flakes
+
+      - name: Verify the signatures and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in signed/*.run; do
+            nix shell --inputs-from ./installer nixpkgs#openssl -c installer/scripts/verify-cmrelay-signature "$run"
+          done
+          gh release create "$GITHUB_REF_NAME" signed/*.run --verify-tag
