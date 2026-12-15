@@ -58,7 +58,7 @@
           # No XSLT either: nixpkgs compiles it in, but no page here is transformed.
           nginx =
             (pkgs.nginx.override {
-              openssl = pkgs.rustls-libssl;
+              openssl = pkgs.callPackage ./nix/packages/rustls-libssl.nix { };
               modules = [ ];
             }).overrideAttrs
               (old: {
