@@ -1,5 +1,6 @@
 # nixpkgs 26.05 ships 0.2.1, which lacks SSL_CTX_set_client_hello_cb and SSL_group_to_name.
-# Taken from https://github.com/NixOS/nixpkgs/pull/598744; drop once a release carries 0.2.2.
+# Taken from https://github.com/NixOS/nixpkgs/pull/598744 minus its aws-lc input;
+# drop once a nixpkgs release carries 0.2.2.
 
 {
   lib,
@@ -9,7 +10,6 @@
   fetchFromGitHub,
   pkg-config,
   openssl,
-  aws-lc,
 }:
 
 let
@@ -34,10 +34,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     llvmPackages.bintools # build.rs specifies LLD as linker
   ];
 
-  buildInputs = [
-    aws-lc
-    openssl
-  ];
+  # aws-lc-sys builds its own aws-lc with prefixed symbols; a system aws-lc
+  # would hand its headers to openssl-sys in place of OpenSSL's.
+  buildInputs = [ openssl ];
 
   preCheck = ''
     # tests dlopen libcrypto.so.3
