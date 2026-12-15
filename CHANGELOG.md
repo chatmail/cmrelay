@@ -1,4 +1,12 @@
 
+## [0.8.1] - 2026-12-15, chatmail/relay 1.14.0-4-gf77eac60
+
+### CI
+
+- release: publish per-platform installers from one job instead of matrix jobs.
+- before publish verify upgrading of signed new releases from old releases.
+
+
 ## [0.8.0] - 2026-12-14, chatmail/relay 1.14.0-4-gf77eac60
 
 ### CI
