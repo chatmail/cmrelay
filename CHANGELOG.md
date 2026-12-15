@@ -1,4 +1,11 @@
 
+## [0.8.2] - 2026-12-15, chatmail/relay 1.14.0-5-g30d86991
+
+### Miscellaneous Tasks
+
+- sync: bump to chatmail/relay 30d8699 commit which limits number of
+  device tokens to 10.
+
 ## [0.8.1] - 2026-12-15, chatmail/relay 1.14.0-4-gf77eac60
 
 ### CI
