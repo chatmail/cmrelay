@@ -37,8 +37,8 @@
     ]
   },
   "MTAIL_VERSION": "3.4.9",
-  "RELAY_COMMIT": "f77eac60761e418d06ed2ffc145383db654e96a5",
-  "RELAY_VERSION": "1.14.0-4-gf77eac60",
+  "RELAY_COMMIT": "30d8699194d486a810e352604b1b5d1380acb491",
+  "RELAY_VERSION": "1.14.0-5-g30d86991",
   "TURN_ARTIFACTS": {
     "aarch64": [
       "https://github.com/chatmail/chatmail-turn/releases/download/v0.4/chatmail-turn-aarch64-linux",
