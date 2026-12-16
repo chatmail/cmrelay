@@ -80,7 +80,6 @@ postfix        bin/postfix bin/postconf bin/postmap bin/postqueue bin/postsuper 
 dovecot        sbin/dovecot bin/doveconf bin/doveadm
 nginx          bin/nginx
 unbound        bin/unbound bin/unbound-anchor
-opendkim       bin/opendkim
 fcgiwrap       sbin/fcgiwrap
 acmetool       bin/acmetool
 filtermail     bin/filtermail

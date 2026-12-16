@@ -28,7 +28,7 @@ def test_a_missing_external_certificate_is_caught_before_anything_is_written(tmp
 
 def test_a_foreign_mail_stack_is_refused_and_a_cmdeploy_one_taken_over(fake_root, out):
     conflicts = prechecks.check_units()
-    assert len(conflicts) == 9
+    assert len(conflicts) == 8
     remedies = {name: remedy for _, name, _, remedy in conflicts}
     assert "mask" not in remedies["postfix.service"]
     assert "mask exim4.service" in remedies["exim4.service"]

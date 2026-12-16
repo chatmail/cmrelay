@@ -27,7 +27,6 @@ graph LR;
     postfix --- |10083|filtermail-transport;
     filtermail-outgoing --- |10025 reinject|postfix;
     filtermail-incoming --- |10026 reinject|postfix;
-    postfix --- |milter opendkim.sock|OpenDKIM
     dovecot --- |10084 create|doveauth;
     dovecot --- |message delivery|maildir["maildir
     /home/vmail/.../user"];
@@ -50,5 +49,4 @@ graph LR;
     style nginx-right fill:#f66;
     style postfix fill:#f66;
     style dovecot fill:#f66;
-    style OpenDKIM fill:#f66;
     style nginx-http fill:#f66;

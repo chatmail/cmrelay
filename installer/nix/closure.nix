@@ -10,7 +10,6 @@
   postfix,
   nginx,
   unbound,
-  opendkim-milter,
   fcgiwrap,
   openssl,
   fetched,
@@ -69,10 +68,6 @@ let
     unbound = package unbound {
       unbound = "${unbound}/bin/unbound";
       unbound-anchor = "${unbound}/bin/unbound-anchor";
-    };
-
-    opendkim = package opendkim-milter {
-      opendkim = "${opendkim-milter}/bin/opendkim";
     };
 
     fcgiwrap = package fcgiwrap {

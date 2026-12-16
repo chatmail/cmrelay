@@ -12,13 +12,14 @@ of a chatmail relay, all running out of ``/opt/cmrelay``
 and wired together through systemd units under the names Debian uses:
 
 - Postfix_ (MTA), Dovecot_ (MDA),
-  `filtermail <https://github.com/chatmail/filtermail>`_
+  `filtermail <https://github.com/chatmail/filtermail>`_,
+  which also DKIM-signs outgoing mail
 
 - Nginx_ for the web pages and the address-creation
   endpoint (run by ``fcgiwrap``),
   `acmetool <https://hlandau.github.io/acmetool/>`_ for TLS certificates
 
-- `OpenDKIM <http://www.opendkim.org/>`_ and Unbound_, the local resolver
+- Unbound_, the local resolver
 
 - `Iroh relay <https://www.iroh.computer/docs/concepts/relay>`_
   and `TURN <https://github.com/chatmail/chatmail-turn>`_
@@ -34,7 +35,7 @@ chatmaild comes from the pinned commit of the `chatmail/relay repository <https:
 which also names the filtermail, TURN and Iroh relay releases,
 Dovecot from chatmail's own `Dovecot tree <https://github.com/chatmail/dovecot>`_,
 acmetool from the release Debian 12 ships,
-and Postfix, Nginx, fcgiwrap, OpenDKIM and Unbound from nixpkgs 26.05.
+and Postfix, Nginx, fcgiwrap and Unbound from nixpkgs 26.05.
 
 `mtail <https://google.github.io/mtail/>`_ is not shipped by cmrelay.
 When ``mtail_address`` is set in ``chatmail.ini``,

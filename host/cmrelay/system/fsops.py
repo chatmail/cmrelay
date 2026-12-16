@@ -108,7 +108,7 @@ class Changes:
 
     def _replace(self, dest: Path, data: bytes, mode, owner) -> None:
         # Through a fresh temporary, with mode and owner set before the rename:
-        # /etc/dkimkeys belongs to opendkim, which could plant a link there.
+        # /etc/dkimkeys belongs to vmail, which could plant a link there.
         tmp = dest.with_name(dest.name + ".cmrelay-new")
         tmp.unlink(missing_ok=True)
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
@@ -146,6 +146,15 @@ class Changes:
         path.mkdir(parents=True, exist_ok=True)
         if self._apply_modes(path, mode, owner) or created:
             self.note(path, component)
+
+    def ensure_mode(self, component: str, path, mode: int, owner=None) -> None:
+        """Ensure mode and optionally owner of the path."""
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            if self._apply_modes(fd, mode, owner):
+                self.note(Path(path), component)
+        finally:
+            os.close(fd)
 
     def remove_file(self, component: str, path) -> None:
         path = Path(path)

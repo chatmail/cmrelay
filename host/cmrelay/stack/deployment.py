@@ -13,7 +13,6 @@ from .iroh import iroh
 from .journald import journald
 from .mtail import mtail
 from .nginx import nginx
-from .opendkim import opendkim
 from .postfix import postfix
 from .tls import tls
 from .turn import turn
@@ -21,7 +20,7 @@ from .unbound import unbound
 from .website import website
 
 # Configure order and start order; dovecot before postfix: it creates the auth socket.
-COMPONENTS = [journald, unbound, turn, iroh, tls, website, chatmaild, opendkim]
+COMPONENTS = [journald, unbound, turn, iroh, tls, website, chatmaild]
 COMPONENTS += [filtermail, dovecot, postfix, nginx, mtail]
 
 
@@ -113,10 +112,8 @@ class Deployment:
         """What is missing: the DKIM key, TLS material, or a unit that should run."""
         problems = []
         expected = [name for name, (on, _) in self.units().items() if on]
-        if not self.config.ipv4_relay:
-            key = opendkim.KEYS / f"{opendkim.SELECTOR}.private"
-            if not key.is_file():
-                problems.append(f"no DKIM key at {key}")
+        if not self.config.ipv4_relay and not filtermail.KEY.is_file():
+            problems.append(f"no DKIM key at {filtermail.KEY}")
         for path in (self.config.tls_cert_path, self.config.tls_key_path):
             if not Path(path).is_file():
                 problems.append(f"no TLS material at {path}")
