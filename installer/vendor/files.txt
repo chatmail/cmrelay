@@ -39,10 +39,6 @@ cmdeploy/src/cmdeploy/mtail/*.service.j2            stack/mtail/
 cmdeploy/src/cmdeploy/mtail/*.mtail                 stack/mtail/
 cmdeploy/src/cmdeploy/iroh-relay.service.j2         stack/iroh/
 cmdeploy/src/cmdeploy/iroh-relay.toml               stack/iroh/
-# landed as /etc/systemd/system/opendkim.service.d/10-prevent-memory-leak.conf
-cmdeploy/src/cmdeploy/opendkim/systemd.conf         stack/opendkim/10-prevent-memory-leak.conf
-cmdeploy/src/cmdeploy/opendkim/*Table               stack/opendkim/
-cmdeploy/src/cmdeploy/opendkim/opendkim.conf        stack/opendkim/
 cmdeploy/src/cmdeploy/postfix/*.j2                  stack/postfix/
 cmdeploy/src/cmdeploy/postfix/*_*                   stack/postfix/
 cmdeploy/src/cmdeploy/dovecot/*.j2                  stack/dovecot/

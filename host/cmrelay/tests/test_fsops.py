@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from cmrelay import CmrelayError, paths
-from cmrelay.stack.opendkim import opendkim
+from cmrelay.stack.filtermail import filtermail
 from cmrelay.stack.unbound import unbound
 from cmrelay.system import fsops
 
@@ -36,6 +36,8 @@ def test_a_planted_link_beside_a_written_file_redirects_nothing(tmp_path):
     victim.write_text("secret\n")
     victim.chmod(0o644)
     dest.symlink_to(victim)
+    with pytest.raises(OSError):
+        fsops.Changes().ensure_mode("opendkim", dest, 0o600)
     fsops.Changes().write("opendkim", dest, "secret\n", mode=0o600)
     assert not dest.is_symlink() and victim.stat().st_mode & 0o777 == 0o644
 
@@ -107,9 +109,9 @@ def test_deploy_records_every_change_then_is_a_noop(deployment, fake_root, monke
     assert systemd_files and all(map(paths.written_by_cmrelay, systemd_files))
     # activate() removes its own units missing here
     assert set(paths.own_units()) <= set(deployment.units())
-    secrets = (config.tls_key_path, opendkim.KEYS / "opendkim.private")
+    secrets = (config.tls_key_path, filtermail.KEY)
     modes = [after[Path(p)][-1] for p in (*secrets, config.mailboxes_dir)]
-    assert modes == [0o600, 0o600, 0o700]
+    assert modes == [0o600, 0o400, 0o700]
 
     deployment.changes = fsops.Changes()
     deployment.configure()

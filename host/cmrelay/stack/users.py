@@ -8,10 +8,7 @@ from .. import CmrelayError, paths
 SYSUSERS = """\
 u vmail - - /home/vmail
 u iroh -
-u opendkim -
 u postfix -
-# postfix needs group access to the DKIM socket
-m postfix opendkim
 g postdrop -
 # nginx.conf says `user www-data`
 u www-data -

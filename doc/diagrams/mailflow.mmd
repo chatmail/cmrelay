@@ -18,8 +18,6 @@ flowchart LR
         smtpd-submission --SMTP inet:10080--> filtermail-outgoing
         smtpd-smtps --SMTP inet:10080--> filtermail-outgoing
         filtermail-outgoing --SMTP inet:10025--> smtpd-reinject-outgoing
-        open-dkim["OpenDKIM (signing only)"] <--milter unix:opendkim/opendkim.sock--> smtpd-reinject-outgoing
-        bounce <--milter unix:opendkim/opendkim.sock--> open-dkim
         bounce --> qmgr
         nginx
         smtpd-smtp -.SMTP inet:10081.-> filtermail-incoming

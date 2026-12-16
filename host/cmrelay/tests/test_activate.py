@@ -6,7 +6,6 @@ from conftest import fake_tool
 from cmrelay import CmrelayError, paths
 from cmrelay.cli.deploy import activate, retire
 from cmrelay.stack.deployment import Deployment
-from cmrelay.stack.opendkim import opendkim
 from cmrelay.system import fsops, systemd
 
 
@@ -47,11 +46,9 @@ def test_what_the_configuration_does_not_ask_for_is_off(fake_root, deployment):
     deployment.config.ipv4_relay = "203.0.113.10"
     deployment.config.tls_cert_mode = "self"
     deployment.config.mtail_address = None
-    opendkim.configure(deployment)
 
-    assert "opendkim.service" not in paths.own_units()
     wanted = deployment.units()
-    off = ["opendkim.service", "mtail.service", "acmetool-redirector.service"]
+    off = ["mtail.service", "acmetool-redirector.service"]
     off += ["acmetool-reconcile.timer", "tls-cert-reload.path"]
     assert [wanted[name][0] for name in off] == [False] * len(off)
     # a stop would cut short what its timer started

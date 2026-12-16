@@ -16,7 +16,6 @@ SHADOWED_UNITS = [
     "dovecot.service",
     "nginx.service",
     "unbound.service",
-    "opendkim.service",
     "fcgiwrap.service",
 ]
 
@@ -29,7 +28,7 @@ MASKED_UNITS = [
 
 # cmdeploy installed these, and nothing replaces them
 CMDEPLOY_STALEUNITS = ["chatmail-fsreport.timer", "chatmail-fsreport.service"]
-CMDEPLOY_STALEUNITS += ["echobot.service"]
+CMDEPLOY_STALEUNITS += ["echobot.service", "opendkim.service"]
 
 # A finding is (kind, subject, detail, remedy).
 CONFLICT = "conflict"

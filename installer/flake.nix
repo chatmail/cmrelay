@@ -65,8 +65,6 @@
                 configureFlags = lib.remove "--with-http_xslt_module" old.configureFlags;
                 buildInputs = lib.subtractLists [ pkgs.libxml2 pkgs.libxslt ] old.buildInputs;
               });
-          # the milter without the Perl key generator
-          opendkim-milter = pkgs.callPackage ./nix/packages/opendkim-milter.nix { };
           # chatmaild and cmrelay share one interpreter: cmrelay imports chatmaild's Config.
           chatmaild = pkgs.python3Packages.callPackage ./nix/packages/chatmaild.nix {
             inherit crypt-r;
@@ -96,7 +94,6 @@
               acmetool
               dovecot
               postfix
-              opendkim-milter
               pythonEnv
               pythonDeps
               version

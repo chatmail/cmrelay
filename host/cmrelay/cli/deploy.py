@@ -10,6 +10,7 @@ from ..release import store
 from ..stack import config as cfg
 from ..stack import users
 from ..stack.deployment import Deployment
+from ..stack.filtermail import filtermail
 from ..stack.tls import tls
 from ..stack.unbound import unbound
 from ..system import fsops, prechecks, systemd
@@ -21,6 +22,18 @@ WRAP = textwrap.TextWrapper(76, subsequent_indent="    ", break_on_hyphens=False
 
 
 def deploy_verb(args, bundle, out) -> int:
+    # A failed upgrade deploys the release before again, which may sign with OpenDKIM.
+    opendkim, code = (filtermail.KEYS / "KeyTable").exists(), 1
+    try:
+        code = run(args, bundle, out)
+    finally:
+        if code and opendkim:
+            owner = ("opendkim", "opendkim")
+            fsops.Changes().ensure_mode("opendkim", filtermail.KEY, 0o600, owner)
+    return code
+
+
+def run(args, bundle, out) -> int:
     started = time.monotonic()
     changes = fsops.Changes(marker=f"{paths.MARKER} {bundle.manifest['version']}")
 
