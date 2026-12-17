@@ -35,6 +35,8 @@ extlinks_detect_hardcoded_links = True
 linkcheck_anchors_ignore_for_url = [r"https://delta\.chat/help"]
 
 installer_tokens = {
+    "|release-tag|": tag,
+    "|release-page|": f"https://github.com/chatmail/cmrelay/releases/tag/{tag}",
     "|release-url|": f"https://github.com/chatmail/cmrelay/releases/download/{tag}",
     "|installer-x86_64|": f"cmrelay-installer-{tag[1:]}-x86_64-linux.run",
     "|installer-aarch64|": f"cmrelay-installer-{tag[1:]}-aarch64-linux.run",
