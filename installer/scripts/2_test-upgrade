@@ -14,10 +14,10 @@ name=${2:-cmrelay-upgrade}
 ct=$name-localchat
 on() { incus exec "$ct" -- "$@"; }
 
-previous=$(gh release view -R hpk42/cmrelay --json tagName -q .tagName)
+previous=$(gh release view -R chatmail/cmrelay --json tagName -q .tagName)
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-gh release download "$previous" -R hpk42/cmrelay -D "$dir" -p "cmrelay-installer-*-$(uname -m)-linux.run"
+gh release download "$previous" -R chatmail/cmrelay -D "$dir" -p "cmrelay-installer-*-$(uname -m)-linux.run"
 echo "test-upgrade: $previous, then $(basename "$signed")"
 cmlxc deploy-cmrelay "$name" --source . --payload "$dir"/*.run
 

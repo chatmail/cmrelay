@@ -31,7 +31,7 @@ linkcheck_anchors_ignore_for_url = [r"https://delta\.chat/help"]
 describe = ["git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*"]
 tag = subprocess.check_output(describe, cwd=Path(__file__).parent, text=True).strip()
 installer_tokens = {
-    "|release-url|": f"https://github.com/hpk42/cmrelay/releases/download/{tag}",
+    "|release-url|": f"https://github.com/chatmail/cmrelay/releases/download/{tag}",
     "|installer-x86_64|": f"cmrelay-installer-{tag[1:]}-x86_64-linux.run",
     "|installer-aarch64|": f"cmrelay-installer-{tag[1:]}-aarch64-linux.run",
 }
