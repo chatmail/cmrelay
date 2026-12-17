@@ -4,8 +4,16 @@ from pathlib import Path
 
 project = "cmrelay"
 copyright = "2026, holger krekel"
-# the version the installer reports, shown in the sidebar and on the front page
+# The newest release, whose installers the commands in the manual fetch,
+# and how many commits after it the manual is built from: v0.8.2-0-ga5eb4de on its tag.
+describe = ["git", "describe", "--tags", "--long", "--match", "v[0-9]*"]
+here = subprocess.check_output(describe, cwd=Path(__file__).parent, text=True).strip()
+tag, ahead, head = here.rsplit("-", 2)
+# the version the installer reports, shown in the sidebar and on the front page;
+# a build of a later commit (Read the Docs' "latest", pull requests) says it is unreleased
 release = (Path(__file__).parents[1] / "host/VERSION").read_text().strip()
+if ahead != "0":
+    release = f"{tag[1:]}+{ahead} (unreleased)"
 html_title = f"cmrelay {release}"
 
 extensions = ["sphinx.ext.extlinks", "sphinx_copybutton"]
@@ -26,10 +34,6 @@ extlinks_detect_hardcoded_links = True
 # delta.chat/help picks the reader's language in JavaScript and keeps the anchor.
 linkcheck_anchors_ignore_for_url = [r"https://delta\.chat/help"]
 
-# The newest release, whose installers the commands in the manual fetch:
-# between releases host/VERSION on main names the next one, which has no installers yet.
-describe = ["git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*"]
-tag = subprocess.check_output(describe, cwd=Path(__file__).parent, text=True).strip()
 installer_tokens = {
     "|release-url|": f"https://github.com/chatmail/cmrelay/releases/download/{tag}",
     "|installer-x86_64|": f"cmrelay-installer-{tag[1:]}-x86_64-linux.run",
@@ -89,3 +93,10 @@ html_theme_options = {
         "color-sidebar-background-border": "#0f161d",
     },
 }
+
+if ahead != "0":
+    stable = '<a href="https://cmrelay.readthedocs.io/stable/">the manual of the newest release</a>'
+    html_theme_options["announcement"] = (
+        f"Unreleased: this manual is built from commit {head[1:]}, not from a release. "
+        f"Its commands install cmrelay {tag[1:]}, which {stable} describes."
+    )
