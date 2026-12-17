@@ -1,4 +1,19 @@
 
+## [0.9.0] - 2026-12-17, chatmail/relay 1.14.0-6-g30c0b82c
+
+### Features / Changes
+
+- let filtermail v0.8 do DKIM signing and drop OpenDKIM.
+
+### Documentation
+
+- mark manuals built from unreleased commits.
+- link the release and its installers from the front page.
+
+### Miscellaneous Tasks
+
+- point links and release tooling at chatmail/cmrelay.
+
 ## [0.8.2] - 2026-12-15, chatmail/relay 1.14.0-5-g30d86991
 
 ### Miscellaneous Tasks
