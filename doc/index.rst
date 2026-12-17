@@ -8,7 +8,7 @@ with ``cmrelay``, a single-file installer.
 This manual is for cmrelay |release|, which carries chatmail/relay |relay_commit|.
 
 Contributions and feedback are welcome
-at https://github.com/hpk42/cmrelay.
+at https://github.com/chatmail/cmrelay.
 
 .. toctree::
     :maxdepth: 2

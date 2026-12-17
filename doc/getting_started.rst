@@ -92,7 +92,7 @@ Upgrading
 ---------
 
 Cmrelay itself never downloads software.
-You need to download a new release from https://github.com/hpk42/cmrelay/releases
+You need to download a new release from https://github.com/chatmail/cmrelay/releases
 yourself and run ``cmrelay upgrade FILE`` with it, for the latest release on ``x86_64``::
 
    curl -fLO |release-url|/|installer-x86_64|
