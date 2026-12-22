@@ -63,7 +63,7 @@ def configure_selfsigned(deploy):
     with tempfile.TemporaryDirectory() as tmp:
         new_key, new_cert = Path(tmp) / "key", Path(tmp) / "cert"
         args = ("req", "-x509", "-noenc", "-days", "36500")
-        args += ("-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256")
+        args += ("-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-384", "-sha384")
         args += ("-keyout", new_key, "-out", new_cert, "-subj", f"/CN={domain}")
         # end-entity only, so it cannot be used as a CA to sign others
         args += ("-addext", "basicConstraints=critical,CA:FALSE")
