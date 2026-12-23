@@ -2,19 +2,19 @@
   "DOVECOT_VERSION": "2.3.21+dfsg1-3+chatmail3",
   "FILTERMAIL_ARTIFACTS": {
     "aarch64": [
-      "https://github.com/chatmail/filtermail/releases/download/v0.8.0/filtermail-aarch64",
-      "55516095e96c7196a39efddddba000b9aefa68a7a7312f9c06644ba2983e469d"
+      "https://github.com/chatmail/filtermail/releases/download/v0.8.1/filtermail-aarch64",
+      "0b6834e837c7fb6434f83a27230dad82d68fffaac11b68aff5dda6d9c19e9bc1"
     ],
     "mtail": [
-      "https://raw.githubusercontent.com/chatmail/filtermail/v0.8.0/contrib/filtermail.mtail",
+      "https://raw.githubusercontent.com/chatmail/filtermail/v0.8.1/contrib/filtermail.mtail",
       "948f688bb89ad47e6eb0fc8fa107e201a689f5adc264ff926be487a2a8562b51"
     ],
     "x86_64": [
-      "https://github.com/chatmail/filtermail/releases/download/v0.8.0/filtermail-x86_64",
-      "276059365721298d9c9ac69c6fdcbe712938080d256529862fde36a944db2998"
+      "https://github.com/chatmail/filtermail/releases/download/v0.8.1/filtermail-x86_64",
+      "3835bee112cdb60ef310efa43fc5ff9495b0601e2170b4b830650be075c289f4"
     ]
   },
-  "FILTERMAIL_VERSION": "v0.8.0",
+  "FILTERMAIL_VERSION": "v0.8.1",
   "IROH_ARTIFACTS": {
     "aarch64": [
       "https://github.com/n0-computer/iroh/releases/download/v0.35.0/iroh-relay-v0.35.0-aarch64-unknown-linux-musl.tar.gz",
@@ -37,8 +37,8 @@
     ]
   },
   "MTAIL_VERSION": "3.4.9",
-  "RELAY_COMMIT": "30c0b82c40e909829495b105e694cc30360d7778",
-  "RELAY_VERSION": "1.14.0-6-g30c0b82c",
+  "RELAY_COMMIT": "49ddfe4c72f4566364601a7629855e8c622c1f81",
+  "RELAY_VERSION": "1.14.0-10-g49ddfe4c",
   "TURN_ARTIFACTS": {
     "aarch64": [
       "https://github.com/chatmail/chatmail-turn/releases/download/v0.4/chatmail-turn-aarch64-linux",
