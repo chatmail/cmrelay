@@ -20,6 +20,7 @@ The numbered ones in the order of a release; each runs from any directory.
 |---------------------------------------------|--------------------------------------------------------------------------|
 | `scripts/1_build-installer`                 | runs `test_installer.py`, builds the installer into `build/installer/bin/` |
 | `scripts/2_test-cmlxc [--full] [NAME...]`   | deploys the build into local incus containers and runs `cmlxc test-mini` |
+| `scripts/2_test-core [NAME]`                | deploys the build and runs the tests of the newest chatmail/core release against it |
 | `scripts/2_test-distros [IMAGE...]`         | installs, deploys and uninstalls on fresh Debian 12, 13, Ubuntu 24.04, 26.04 |
 | `scripts/2_test-takeover [NAME]`            | takes a cmdeploy relay over with the build and hands it back             |
 | `scripts/2_test-upgrade SIGNED.run [NAME]`  | upgrades the newest published release to a signed installer, checking its signatures |
@@ -30,7 +31,7 @@ The numbered ones in the order of a release; each runs from any directory.
 | `scripts/failing-release`                   | builds an installer of version 99.0.0 whose deploy fails, for the test   |
 
 The `2_test-` scripts need [Incus](https://linuxcontainers.org/incus/),
-and `2_test-cmlxc`, `2_test-takeover` and `2_test-upgrade` cmlxc 0.18:
+and all but `2_test-distros` cmlxc 0.18:
 
     uv tool install "cmlxc~=0.18.0"
 

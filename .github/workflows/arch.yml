@@ -124,7 +124,8 @@ jobs:
           retention-days: 14
 
   # The built installer in incus containers: install, deliver mail, upgrade, uninstall
-  # and reinstall on two relays; take-over and hand-back of a cmdeploy relay, in parallel.
+  # and reinstall on two relays; take-over and hand-back of a cmdeploy relay;
+  # on aarch64 also the tests of the newest chatmail/core release, all in parallel.
   deploy:
     name: deploy in containers (${{ matrix.test }})
     needs: build
@@ -133,7 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [relays, takeover]
+        test: ${{ fromJSON(inputs.arch == 'aarch64' && '["relays", "takeover", "core"]' || '["relays", "takeover"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -166,6 +167,11 @@ jobs:
           cmlxc init
           if [ "$TEST" = takeover ]; then
             installer/scripts/2_test-takeover
+          elif [ "$TEST" = core ]; then
+            # core runs on the runner itself, which has to resolve .localchat
+            sudo resolvectl dns incusbr0 "$(incus list ns-localchat -c 4 -f csv | cut -d' ' -f1)"
+            sudo resolvectl domain incusbr0 '~localchat'
+            installer/scripts/2_test-core
           else
             FAILING_INSTALLER=$PWD/failing/failing.run installer/scripts/2_test-cmlxc --full cmr0 cmr1
           fi
