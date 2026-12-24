@@ -1,0 +1,23 @@
+#!/bin/sh
+# Usage: 2_test-core [NAME]
+# Deploys the built installer into the local incus container NAME (default cmcore) with cmlxc
+# and runs the JSON-RPC tests of the newest chatmail/core release against it.
+# This host has to resolve .localchat names, `cmlxc status --host` tells how.
+set -eu
+cd "$(dirname "$0")/../.."
+name=${1:-cmcore}
+installer=$(readlink -f build/installer/bin/cmrelay.run)
+if [ ! -f "$installer" ]; then
+    echo "test-core: no $installer; run installer/scripts/1_build-installer first" >&2
+    exit 1
+fi
+cmlxc deploy-cmrelay "$name" --source . --payload "$installer"
+
+version=$(uvx -q deltachat-rpc-server@latest --version 2>&1)
+core=$(mktemp -d)
+trap 'rm -rf "$core"' EXIT
+git -c advice.detachedHead=false clone -q --depth 1 --branch "v$version" \
+    https://github.com/chatmail/core "$core"
+cd "$core/deltachat-rpc-client"
+export CHATMAIL_DOMAIN="_$name.localchat"
+uv run -q --managed-python --with "deltachat-rpc-server==$version" pytest -n6 -rs
