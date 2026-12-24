@@ -1,4 +1,26 @@
 
+## [0.10.0] - 2026-12-24, chatmail/relay 1.14.0-10-g49ddfe4c
+
+### Features / Changes
+
+- use P-384 TLS certs by default.
+
+### Miscellaneous Tasks
+
+- sync: bump to chatmail/relay 49ddfe4 with filtermail v0.8.1.
+  - queue at most one push notification per address and device token,
+    so an unreachable notification server no longer fills the queue (chatmail/relay#1104)
+  - accept SRV records with weight 0, the only one some DNS providers support (chatmail/relay#1102)
+  - reject messages that do not have exactly one `From` header (chatmail/filtermail#314)
+  - implement SMTP dot-stuffing (chatmail/filtermail#320)
+    without flushing after every line of a message (chatmail/filtermail#326)
+  - answer GET /mxdeliv with 404, which makes a relay harder to fingerprint (chatmail/filtermail#317)
+  - build filtermail with the crates.io release of vdkim instead of a git one (chatmail/filtermail#318)
+  - remove OpenDKIM from the incoming mode graph in filtermail's README (chatmail/filtermail#316)
+
+- add item lists from commit messages to git-cliff changelog.
+
+
 ## [0.9.0] - 2026-12-17, chatmail/relay 1.14.0-6-g30c0b82c
 
 ### Features / Changes
